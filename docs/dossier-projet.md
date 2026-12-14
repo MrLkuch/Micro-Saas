@@ -65,7 +65,7 @@ Le développement est découpé en sept sprints d'une semaine, détaillés dans 
 | S2 | Warband Builder | 27 |
 | S3 | Calculateur, fin du MVP | 32 |
 | S4 | Partage | 18 |
-| S5 | Export et gestion des warbands | 24 |
+| S5 | Export et gestion des warbands | 34 |
 | S6 | Qualité, sécurité, déploiement | 34 |
 
 Le MVP est atteint à la fin du sprint 3 : un joueur crée un compte, construit et équipe un warband, puis lit ses probabilités de réussite. Le partage vient juste après, car il réutilise le warband et le calculateur.
@@ -84,9 +84,9 @@ J'ai suivi une démarche Scrum adaptée à un développeur seul : des sprints d'
 
 Le backlog est rédigé sous forme de User Stories, selon le format demandé par la formation : « En tant que \[acteur\], je souhaite \[action\], afin de \[valeur apportée\] ». Chaque story porte ses critères d'acceptation et une priorité.
 
-Le backlog compte 9 epics, 22 User Stories et 110 critères d'acceptation, répartis dans 54 tickets. Les tâches techniques, comme la configuration de l'intégration continue, sont des tickets séparés des User Stories.
+Le backlog compte 9 epics, 26 User Stories et 130 critères d'acceptation, répartis dans 58 tickets. Les tâches techniques, comme la configuration de l'intégration continue, sont des tickets séparés des User Stories.
 
-Les tickets sont priorisés avec la méthode MoSCoW : 39 Must, 12 Should, 1 Could et 2 Won't. Must signifie indispensable au MVP ou au titre professionnel.
+Les tickets sont priorisés avec la méthode MoSCoW : 39 Must, 15 Should, 2 Could et 2 Won't. Must signifie indispensable au MVP ou au titre professionnel.
 
 Exemple de User Story, FR-203 (Must, sprint 2, 5 points) :
 
