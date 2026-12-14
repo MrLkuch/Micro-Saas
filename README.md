@@ -1,19 +1,19 @@
 # ForgeRoster ⚔️
 
-> **"Build your army. Crush your enemy."**
+> **"Build your warband. Crush your enemy."**
 
-Application Micro-SaaS de construction de listes d'armées et de calcul de probabilités de combat pour Warhammer 40K et jeux similaires.
+Application Micro-SaaS de construction de warbands et de calcul de probabilités de combat pour Trench Crusade.
 
 ---
 
 ## Présentation du projet
 
-**ForgeRoster** est une application web pensée pour la communauté Warhammer 40K. Elle permet de :
+**ForgeRoster** est une application web pensée pour la communauté Trench Crusade. Elle permet de :
 
-- **Construire** des rosters d'armées avec interface drag-and-drop
-- **Calculer automatiquement** les probabilités de combat (toucher, blesser, sauvegarder)
-- **Partager** ses listes via un lien unique avec ses adversaires
-- **Simuler** les échanges de tirs / combats avant une partie
+- **Construire** des warbands avec interface drag-and-drop
+- **Calculer automatiquement** les probabilités de réussite aux jets (pool de dés : succès / critique / échec)
+- **Partager** ses warbands via un lien unique avec ses adversaires
+- **Simuler** les confrontations avant une partie
 
 ---
 
@@ -21,18 +21,17 @@ Application Micro-SaaS de construction de listes d'armées et de calcul de proba
 
 | Problème | Impact |
 |----------|--------|
-| Listes construites manuellement (papier / Excel) | ~90% des joueurs concernés |
-| Calculs de proba fastidieux en partie | ~30 min perdues par session |
+| Warbands construits manuellement (papier / Excel) | Grande majorité des joueurs concernés |
+| Calcul de probabilité sur pool de dés fastidieux en partie | ~30 min perdues par session |
 | Partage via screenshots non standardisés | Aucun outil dédié gratuit |
 
 ---
 
 ## Public cible
 
-- **Joueurs réguliers** de Warhammer 40K (25–40 ans, technophiles)
-- **Joueurs de tournoi** cherchant des listes validées et optimisées
+- **Joueurs réguliers** de Trench Crusade (25–40 ans, technophiles)
+- **Joueurs de tournoi / campagne** cherchant des warbands validés et optimisés
 - **Clubs & associations** de wargaming
-- Compatible avec : Age of Sigmar, Kill Team, Horus Heresy
 
 ---
 
@@ -40,16 +39,17 @@ Application Micro-SaaS de construction de listes d'armées et de calcul de proba
 
 ### Fonctionnalité principale (MVP)
 
-**Army Builder + Calculateur de probabilités en temps réel**
+**Warband Builder + Calculateur de probabilités en temps réel**
 
-- Interface de construction de roster par faction
-- Base de données d'unités avec toutes les statistiques (WS / BS / S / T / W / A / Ld / Sv)
-- Calcul automatique :
-  - Probabilité de toucher (Ballistic / Weapon Skill)
-  - Probabilité de blesser (Force vs Endurance)
-  - Probabilité de sauvegarde
-  - Résultat final (blessures mortelles attendues)
-- Gestion du plafond de points (limite configurable)
+- Interface de construction de warband par faction
+- Base de données de combattants avec profil complet (Mouvement / Mêlée / Tir / Armure)
+- Calcul automatique (système de pool de dés : on lance N dés, on retient les 2 meilleurs ou les 2 pires selon les modificateurs) :
+  - Probabilité d'échec (somme des 2 dés retenus de 2 à 6)
+  - Probabilité de succès (somme de 7 à 11)
+  - Probabilité de succès critique (somme ≥ 12)
+  - Effet des dés bonus/malus sur ces probabilités
+  - Jet de blessure contre une cible : aucun effet, blessure légère, à terre, hors de combat
+- Gestion du budget en Ducats (đ) (limite configurable)
 - Visualisation temps réel dans le panneau latéral
 
 ### Fonctionnalités secondaires
@@ -57,80 +57,101 @@ Application Micro-SaaS de construction de listes d'armées et de calcul de proba
 | Fonctionnalité | Description |
 |----------------|-------------|
 | Partage par lien | Token unique, QR code, durée paramétrable |
-| Vue adversaire | Roster en lecture seule + simulation contre-liste |
-| Export PDF | Liste imprimable pour tournois |
-| Historique des rosters | Sauvegarde et versionning |
+| Vue adversaire | Warband en lecture seule + simulation de confrontation |
+| Export PDF | Warband imprimable pour tournois/campagnes |
+| Mes warbands | Sauvegarde, recherche et duplication |
 
 ---
 
 ## Stack technique
 
 ```
-Frontend      →  React + TypeScript · Vite · Tailwind CSS · Zustand
-Backend       →  Node.js + Express · REST API · JWT · Bcrypt
+Frontend      →  Angular 22 + TypeScript · Signals · PrimeNG
+Backend       →  Node.js + Express · REST API · JWT · Bcrypt · Zod
 Base de données → PostgreSQL · Prisma ORM
+Environnement →  Docker Compose (base, Adminer, API, frontend)
 Déploiement   →  Vercel (front) · Railway (back + DB) · GitHub Actions
 ```
 
 ### Justification des choix
 
+Détaillées dans le [cahier des charges technique](docs/01-contexte/cahier-des-charges.md#2-cahier-des-charges-technique). Résumé :
 
-- **PostgreSQL** : données relationnelles indispensables (entités, FK, requêtes complexes)
--
+- **Angular** : maîtrise déjà acquise sur ce framework, structure en couches native (modules/services/composants), Signals suffisants pour l'état du warband sans dépendance externe type NgRx.
+- **PrimeNG** : bibliothèque de composants Angular prête à l'emploi (Dialog, DataTable, Dropdown, Checkbox…) qui couvre directement les besoins des maquettes (popups ajout combattant/équipement/export, historique en tableau) sans reconstruire chaque composant à la main ; thème personnalisable par variables CSS pour appliquer la palette rouge/noir/gris du projet.
+- **PostgreSQL** : données relationnelles indispensables (entités, FK, requêtes complexes).
+- **Prisma** : ORM typé, cohérent avec un stack TypeScript de bout en bout.
 
 ---
 
 ## Architecture — MCD (résumé)
 
+Détail complet, cardinalités et choix de modélisation : [docs/03-conception/mcd/mcd.md](docs/03-conception/mcd/mcd.md).
+
 ```
-UTILISATEUR (1) ─── crée ────→ (n) ROSTER
-FACTION     (1) ─── classe ──→ (n) ROSTER
-FACTION     (1) ─── propose ─→ (n) UNITE_CATALOGUE
-UNITE_CATALOGUE (1) ── instancié dans ─→ (n) ROSTER_UNITE
-ROSTER      (1) ─── regroupe ─→ (n) ROSTER_UNITE
-ROSTER      (1) ─── génère ──→ (n) PARTAGE
-ROSTER      (1) ─── loggue ──→ (n) COMBAT_LOG
-UNITE_CATALOGUE (1) ── possède ─→ (n) EQUIPEMENT
+ACCOUNT       (1)   ─── creates ──────→ (n) WARBAND
+WARBAND       (n)   ─── belongs to ───→ (1) FACTION
+FACTION       (1)   ─── offers ───────→ (n) WARRIOR
+SPECIAL_RULE  (n)   ─── reserved for ─→ (0,1) FACTION
+WARRIOR       (1)   ─── instantiates ─→ (n) RECRUIT
+WARBAND       (1)   ─── contains ─────→ (n) RECRUIT
+WARBAND       (1)   ─── generates ────→ (n) SHARE_LINK
+WARRIOR       (n)   ─── allows ───────→ (n) EQUIPMENT
+RECRUIT       (n)   ─── carries ──────→ (n) EQUIPMENT
+WARBAND       (n)   ─── applies ──────→ (n) SPECIAL_RULE
 ```
 
-**Entités principales :**
-- `UTILISATEUR` — compte joueur (email, pseudo, premium)
-- `ROSTER` — liste d'armée (nom, points, faction)
-- `FACTION` — faction du jeu (Space Marines, Chaos, Tyranids…)
-- `UNITE_CATALOGUE` — unité de base avec stats (WS/BS/S/T/W/A/Ld/Sv)
-- `ROSTER_UNITE` — table d'association enrichie (quantité, surnom, options)
-- `EQUIPEMENT` — armes et équipements disponibles par unité
-- `PARTAGE` — liens de partage tokenisés avec expiration
-- `COMBAT_LOG` — historique des calculs de probabilités
+**Entités :**
+- `ACCOUNT` — compte d'un joueur ou d'un administrateur (email, pseudo, rôle)
+- `FACTION` — faction du jeu
+- `WARRIOR` — combattant de référence du catalogue, avec son profil (Mouvement/Mêlée/Tir/Armure), sa catégorie, sa disponibilité et son coût en Ducats
+- `EQUIPMENT` — arme, protection ou accessoire, avec son coût et son effet sur le profil
+- `SPECIAL_RULE` — bonus ou malus applicable à un warband, réservé ou non à une faction
+- `WARBAND` — bande de guerre d'un joueur (nom, budget en Ducats)
+- `RECRUIT` — combattant du catalogue placé dans un warband (quantité, surnom, équipement porté)
+- `SHARE_LINK` — lien de partage avec jeton et date d'expiration
+
+**Note d'évolutivité :** `SPECIAL_RULE` est une entité autonome, reliée au warband par une association. Si des règles propres à un combattant sont ajoutées plus tard, il suffira d'une nouvelle association entre `RECRUIT` et `SPECIAL_RULE`, sans modifier l'existant.
 
 ---
 
 ## Diagramme de cas d'utilisation (résumé)
 
-**Acteurs :**
-- **Joueur** (principal) : crée, gère et partage ses rosters
-- **Adversaire** (secondaire) : consulte les rosters partagés et simule
+Diagramme et détail : [docs/03-conception/uml/cas-utilisation.md](docs/03-conception/uml/cas-utilisation.md).
 
-**Cas d'utilisation principaux :**
-1. Créer un compte
-2. Construire un roster (`include` → Ajouter/retirer des unités)
-3. Calculer les probabilités de combat
-4. Partager un roster via lien (`extend` de "Construire")
-5. Consulter un roster partagé (Adversaire)
-6. Voir les calculs adverses (Adversaire, `require` consultation)
-7. Exporter le roster en PDF
+**Acteurs :**
+- **Joueur** (principal) : construit, équipe, sauvegarde et partage ses warbands
+- **Adversaire** : consulte un warband partagé et simule une confrontation, sans compte
+- **Administrateur** : gère le catalogue (factions, combattants, équipements, règles spéciales)
+
+**Cas d'utilisation :**
+1. Créer un compte, se connecter
+2. Construire un warband
+3. Équiper un combattant (`extend` de « Construire un warband »)
+4. Associer des règles spéciales (`extend` de « Construire un warband »)
+5. Calculer les probabilités de réussite
+6. Partager un warband par lien
+7. Exporter un warband en PDF
+8. Gérer ses warbands sauvegardés
+9. Consulter un warband partagé (Adversaire)
+10. Simuler une confrontation (Adversaire, `extend` de la consultation)
+11. Gérer le catalogue (Administrateur)
 
 ---
 
-## Wireframes
+## Wireframes et maquettes
 
-Trois vues principales ont été maquettées :
+Trois wireframes posent la structure des vues principales. Six maquettes couvrent sept vues : le partage et la vue adversaire sont dans le même fichier.
 
 | Vue | Description |
 |-----|-------------|
-| **Army Builder** | Layout 3 colonnes : factions / roster / calculateur |
-| **Modal ajout d'unité** | Recherche + filtres + aperçu stats + calculateur détaillé |
-| **Partage & Vue adversaire** | Génération lien / QR code + consultation lecture seule |
+| **Warband Builder** | Layout 3 colonnes : factions / warband / calculateur |
+| **Ajout de combattant** | Recherche + filtres + aperçu profil + calculateur détaillé |
+| **Équipement d'un combattant** | Choix de l'équipement autorisé, coût déduit du budget |
+| **Export PDF** | Warband imprimable |
+| **Partage** | Génération du lien et du QR code |
+| **Vue adversaire** | Consultation en lecture seule + simulation de confrontation |
+| **Mes warbands** | Liste des warbands sauvegardés |
 
 ---
 
@@ -139,52 +160,52 @@ Trois vues principales ont été maquettées :
 Parcours utilisateur modélisé pour préparer les entretiens utilisateurs sur les wireframes.  
 Chaque note représente le **niveau de satisfaction ressenti** (1 = frustrant, 5 = fluide).
 
-### Joueur — Construire et partager un roster
+### Joueur — Construire et partager un warband
 
 ```mermaid
 journey
-  title Joueur — Construire et partager un roster
+  title Joueur — Construire et partager un warband
   section Découverte
     Entendre parler de ForgeRoster       : 3 : Joueur
     Visiter le site                      : 4 : Joueur
     Créer un compte                      : 4 : Joueur
-  section Construction du roster
+  section Construction du warband
     Choisir une faction                  : 5 : Joueur
-    Rechercher une unité dans le catalogue : 4 : Joueur
-    Ajouter une unité au roster          : 5 : Joueur
-    Vérifier le total de points          : 5 : Joueur
+    Rechercher un combattant dans le catalogue : 4 : Joueur
+    Ajouter un combattant au warband     : 5 : Joueur
+    Vérifier le budget de Ducats         : 5 : Joueur
     Ajuster la composition               : 4 : Joueur
   section Calcul des probabilités
-    Sélectionner une unité attaquante    : 5 : Joueur
-    Lire les probabilités (toucher/blesser/sauvegarder) : 5 : Joueur
+    Sélectionner un combattant attaquant : 5 : Joueur
+    Lire les probabilités (succès/critique/échec) : 5 : Joueur
     Comparer plusieurs combinaisons      : 4 : Joueur
   section Partage avec l'adversaire
     Générer un lien de partage           : 5 : Joueur
     Copier le lien / QR code             : 5 : Joueur
     Envoyer le lien à l'adversaire       : 5 : Joueur
   section Export
-    Exporter le roster en PDF            : 4 : Joueur
+    Exporter le warband en PDF           : 4 : Joueur
     Imprimer pour le tournoi             : 4 : Joueur
 ```
 
-### Adversaire — Consulter un roster partagé
+### Adversaire — Consulter un warband partagé
 
 ```mermaid
 journey
-  title Adversaire — Consulter un roster reçu et préparer sa contre-liste
+  title Adversaire — Consulter un warband reçu et préparer sa contre-liste
   section Réception du lien
     Recevoir le lien de partage          : 4 : Adversaire
-    Ouvrir le roster dans le navigateur  : 5 : Adversaire
-    Lire la liste des unités adverses    : 5 : Adversaire
-  section Analyse du roster adverse
-    Identifier les unités menaçantes     : 4 : Adversaire
-    Sélectionner une unité cible         : 5 : Adversaire
-    Lancer la simulation de combat       : 5 : Adversaire
+    Ouvrir le warband dans le navigateur : 5 : Adversaire
+    Lire la liste des combattants adverses : 5 : Adversaire
+  section Analyse du warband adverse
+    Identifier les combattants menaçants : 4 : Adversaire
+    Sélectionner un combattant cible     : 5 : Adversaire
+    Lancer la simulation de confrontation : 5 : Adversaire
     Lire le graphe comparatif            : 4 : Adversaire
   section Préparation de la contre-liste
-    Cliquer sur "Préparer ma liste"      : 4 : Adversaire
+    Cliquer sur "Préparer mon warband"   : 4 : Adversaire
     Créer son propre compte              : 3 : Adversaire
-    Construire sa liste en réponse       : 4 : Adversaire
+    Construire son warband en réponse    : 4 : Adversaire
 ```
 
 ---
@@ -194,37 +215,53 @@ journey
 | Élément | Valeur |
 |---------|--------|
 | Nom | **ForgeRoster** |
-| Slogan | *"Build your army. Crush your enemy."* |
-| Couleur principale | `#1A1A2E` Void Black |
-| Couleur accent | `#C0392B` Blood Red |
-| Or | `#D4A017` Imperial Gold |
-| Bleu | `#3D5A80` Tactical Blue |
-| Typo titres | Cinzel (serif, ambiance impériale) |
-| Typo UI | Inter / Calibri |
+| Slogan | *"Build your warband. Crush your enemy."* |
+| Fond principal | `#141414` Void Black (dominant, ~70% du visuel) |
+| Fond panneau | `#1D1D1D` / `#1A1A1A` |
+| Bordures / séparateurs | `#2A2A2A` neutre, `#4A4A4A` sur les champs interactifs |
+| Accent | `#B01E23` Blood Red (CTA, états actifs, sang) — seul accent vif, jamais dilué |
+| Texte principal | `#F2F0EC` off-white chaud |
+| Texte secondaire | `#9A9690` / `#6B6863` gris |
+| Typo titres | Cinzel (serif, ambiance affiche de propagande grimdark) |
+| Typo UI | Inter |
 | Typo stats | Monospace (Consolas) |
 
 ---
 
 ## Roadmap de développement
 
+Un sprint dure une semaine. Le MVP est atteint à la fin du sprint 3. Détail dans le [planning](docs/02-gestion-projet/planning.md).
+
 ```
-Phase 1 — MVP (S1–S3)
-├── Authentification (JWT + Bcrypt)
-├── Base de données unités Space Marines
-├── Army Builder drag-and-drop
-└── Calculateur de probabilités
+S0 — Cadrage et conception
+├── Backlog, cas d'utilisation, MCD/MLD/MPD
+└── Environnement Docker, architecture
 
-Phase 2 — Fonctionnalités (S4–S5)
-├── Autres factions (+3)
-├── Système de partage (token + QR)
-├── Vue adversaire (read-only)
-└── Export PDF
+S1 — Socle et authentification
+├── Inscription et connexion (JWT + Bcrypt)
+└── Base de données migrée et peuplée, CI
 
-Phase 3 — Optimisation (S6)
-├── Mobile responsive
-├── Performance & tests
-├── Tests utilisateurs communauté
-└── CI/CD GitHub Actions finalisé
+S2 — Warband Builder
+├── Catalogue de la première faction
+└── Composition du warband, budget en Ducats, sauvegarde
+
+S3 — Calculateur (MVP)
+├── Probabilités de réussite en temps réel
+└── Équipement, règles spéciales, jet de blessure
+
+S4 — Partage
+├── Lien unique + QR code
+└── Vue adversaire en lecture seule avec simulation
+
+S5 — Export et gestion des warbands
+├── Export PDF, recherche et duplication
+├── Glisser-déposer des combattants
+├── Gestion du catalogue par l'administrateur
+└── Factions supplémentaires, responsive
+
+S6 — Qualité, sécurité, déploiement
+├── Application déployée, plan de tests exécuté
+└── Dossier de projet et diaporama
 ```
 
 ---
@@ -233,8 +270,8 @@ Phase 3 — Optimisation (S6)
 
 | Plan | Prix | Fonctionnalités |
 |------|------|-----------------|
-| **Gratuit** | 0 €/mois | 5 rosters · Calculs basiques · Partage limité |
-| **Pro** | 4,99 €/mois | Rosters illimités · Toutes factions · Export PDF |
+| **Gratuit** | 0 €/mois | 5 warbands · Calculs basiques · Partage limité |
+| **Pro** | 4,99 €/mois | Warbands illimités · Toutes factions · Export PDF |
 | **Tournois** | 9,99 €/mois | Tout Pro + Stats avancées · Mode ligue · API |
 
 ---
@@ -243,8 +280,8 @@ Phase 3 — Optimisation (S6)
 
 | Risque | Mitigation |
 |--------|------------|
-| Droits sur les noms/stats officielles | Données issues de sources communautaires ouvertes |
-| Complexité des règles (éditions multiples) | Focus sur la 10e édition en MVP |
-| Adoption initiale faible | Marketing Reddit/Discord communauté WH40K |
-| Concurrence (Battlescribe) | Différenciation : UX moderne + calculs auto + partage |
+| Jeu jeune, règles encore en évolution (v1.x) | Règles diffusées librement et gratuitement par l'éditeur (pas de risque de droits) ; versionner le catalogue de combattants pour suivre les mises à jour officielles |
+| Complexité du système de pool de dés | Moteur de calcul isolé et testé unitairement (cf. [plan de tests](docs/05-tests/plan-tests.md)), focus sur une seule édition de règles en MVP |
+| Adoption initiale faible | Marketing Reddit/Discord communauté Trench Crusade |
+| Concurrence (Trench Companion et autres outils de list-building) | Différenciation : calculateur de probabilités intégré + partage en un lien, absents des outils existants |
 

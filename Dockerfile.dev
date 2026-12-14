@@ -1,0 +1,14 @@
+FROM node:24-slim
+
+WORKDIR /app
+
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN npm ci
+
+COPY shared shared
+COPY backend backend
+COPY frontend frontend
+RUN npm run build -w shared
