@@ -11,7 +11,7 @@ Une User Story exprime un besoin utilisateur. Les tâches techniques restent des
 | Cadrage et conception | Must | 0 | 8 | Le modèle de données conditionne l'API, qui conditionne le frontend. |
 | Socle technique | Must | 0 | 7 | Sans environnement ni base de données, rien ne peut être développé. |
 | Compte et sécurité | Must | 2 | 6 | Un warband appartient à un utilisateur : sans compte, ni sauvegarde ni contrôle d'accès. |
-| Warband Builder | Must | 10 | 11 | Première moitié de la fonctionnalité principale. Le calculateur lit le warband. |
+| Warband Builder | Must | 11 | 12 | Première moitié de la fonctionnalité principale. Le calculateur lit le warband. |
 | Calculateur | Must | 2 | 5 | Répond directement à la problématique du projet. |
 | Partage et export | Should | 5 | 5 | Le partage fait partie de la problématique, mais il dépend du warband et du calculateur : il arrive juste après le MVP. |
 | Administration | Should | 1 | 2 | Le jeu de données de test remplit le catalogue, le MVP n'en dépend donc pas. |
@@ -119,6 +119,17 @@ En tant que joueur, je souhaite voir la liste de mes warbands afin de rouvrir ce
 1. Étant donné un joueur connecté, quand la page Mes warbands s'ouvre, alors seuls ses warbands s'affichent, avec leur nom et leur faction.
 2. Étant donné un warband de la liste, quand il est ouvert, alors il s'affiche dans le builder.
 3. Étant donné aucun warband, quand la page s'ouvre, alors un message invite à en créer un.
+
+#### FR-208 — Glisser un combattant du catalogue vers le warband
+
+Should · S5 · 3 points
+
+En tant que joueur, je souhaite glisser un combattant du catalogue vers mon warband afin de le recruter plus rapidement.
+
+1. Étant donné le catalogue et un warband ouverts, quand un combattant est glissé puis déposé sur le warband, alors il est ajouté et son coût est déduit du solde, comme depuis la fenêtre de recherche.
+2. Étant donné un combattant dont la limite de recrutement est atteinte, quand il est déposé sur le warband, alors l'ajout est bloqué et le même message que dans la fenêtre de recherche l'explique.
+3. Étant donné un glisser en cours, quand le combattant est relâché hors du warband, alors rien n'est ajouté.
+4. Étant donné un joueur au clavier ou sur écran tactile, quand il veut ajouter un combattant, alors la fenêtre de recherche reste disponible.
 
 #### FR-303 — Équiper un combattant
 

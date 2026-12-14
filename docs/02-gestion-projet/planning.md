@@ -18,7 +18,7 @@ Roadmap du projet, découpée en sprints. Le détail de chaque ticket est dans l
 | **S2 — Warband Builder** | Construire et sauvegarder un warband | Un warband créé, modifié, retrouvé dans la liste et relu depuis la base, budget en Ducats respecté | 27 |
 | **S3 — Calculateur (MVP)** | Fonctionnalité principale complète | Probabilités de réussite affichées en temps réel, équipement et règles spéciales pris en compte, jet de blessure si le temps le permet | 32 |
 | **S4 — Partage** | Montrer son warband à un adversaire | Lien unique + QR code, vue adversaire en lecture seule avec simulation | 18 |
-| **S5 — Export et gestion des warbands** | Finir les fonctionnalités secondaires | Export PDF, recherche et duplication des warbands sauvegardés, gestion du catalogue par l'administrateur, factions supplémentaires, responsive | 21 |
+| **S5 — Export et gestion des warbands** | Finir les fonctionnalités secondaires | Export PDF, recherche et duplication des warbands sauvegardés, glisser-déposer des combattants, gestion du catalogue par l'administrateur, factions supplémentaires, responsive | 24 |
 | **S6 — Qualité, sécurité, déploiement** | Rendre le projet présentable au jury | Application déployée, plan de tests exécuté, dossier de projet et diaporama | 34 |
 
 ## Pourquoi cet ordre
