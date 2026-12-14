@@ -1,0 +1,65 @@
+# Environnement de développement — ForgeRoster
+
+L'environnement se lance avec Docker Compose. Il démarre l'application complète sur n'importe quel poste, sans installer Node.js ni PostgreSQL.
+
+## Démarrage
+
+1. Copier `.env.example` en `.env` et renseigner les valeurs.
+2. Lancer la commande suivante à la racine du dépôt :
+
+```bash
+docker compose up --build
+```
+
+| Service | Adresse |
+|---|---|
+| Application | http://localhost:4200 |
+| API | http://localhost:3000/api/health |
+| Adminer | http://localhost:8080 |
+
+Pour repartir d'une base vide, supprimer le volume :
+
+```bash
+docker compose down -v
+```
+
+## Services
+
+| Service | Image | Rôle |
+|---|---|---|
+| `frontend` | `Dockerfile.dev` | Sert l'application Angular et la recharge à chaque modification |
+| `api` | `Dockerfile.dev` | Exécute l'API Express et la redémarre à chaque modification |
+| `db` | `postgres:18-alpine` | Stocke les données |
+| `adminer` | `adminer:5` | Permet de consulter la base depuis le navigateur |
+
+## Communication entre les services
+
+```mermaid
+flowchart LR
+    N["Navigateur"] -- "4200" --> F["frontend"]
+    N -- "3000" --> A["api"]
+    N -- "8080" --> D["adminer"]
+    A -- "db:5432" --> B[("db")]
+    D -- "db:5432" --> B
+```
+
+Docker Compose relie les services sur un même réseau, où chacun est joignable par son nom. L'API contacte donc la base à l'adresse `db`, et non `localhost`.
+
+Le frontend tourne dans le navigateur : c'est le navigateur qui appelle l'API, par le port 3000 ouvert sur le poste.
+
+`api` et `adminer` attendent que `db` réponde à son contrôle de santé avant de démarrer.
+
+## Volumes
+
+- **`db-data`** : conserve les données de la base quand les conteneurs sont arrêtés.
+- **`backend/src` et `frontend/src`** : relient le code du poste aux conteneurs, pour que les modifications soient prises en compte sans reconstruire l'image. Sous Windows, les fichiers montés ne signalent pas leurs modifications au conteneur : le frontend (`--poll 1000`) et l'API (`CHOKIDAR_USEPOLLING`) vérifient donc les fichiers à intervalle régulier.
+- **`mpd.sql`** : crée la structure au premier démarrage, sur une base vide. Les migrations Prisma prendront le relais avec FR-101.
+
+## Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Compte et base PostgreSQL, repris pour construire `DATABASE_URL` |
+| `PRIMENG_LICENSE_KEY` | Clé de licence PrimeNG |
+
+Le fichier `.env` reste hors du dépôt. Seul `.env.example` est partagé, sans valeur sensible.
