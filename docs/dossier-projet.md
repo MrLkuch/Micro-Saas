@@ -199,19 +199,23 @@ Le diagramme compte onze cas d'utilisation.
 
 ### Charte graphique
 
-La direction artistique reprend l'ambiance de Trench Crusade : du noir, du gris et un rouge unique en accent. L'interface est sombre, le rouge signale les actions principales et les éléments actifs.
+La direction artistique reprend l'ambiance de Trench Crusade : un fond sombre et chaud, le rouge pour les actions principales, le laiton pour les Ducats et le parchemin pour les cartes de combattant. Chaque couleur a un rôle : un état n'est jamais signalé par la couleur seule, il a aussi une icône et un texte.
 
 | Élément | Valeur |
 | --- | --- |
-| Fond principal | Noir `#141414` |
-| Panneaux | Gris très sombre `#1D1D1D` |
-| Bordures | Gris `#2A2A2A` et `#4A4A4A` |
-| Accent | Rouge `#B01E23` |
-| Texte | Blanc cassé `#F2F0EC`, gris `#9A9690` pour le texte secondaire |
+| Fond principal | Noir chaud `#121110` |
+| Panneaux | `#1B1A18`, surélevé `#24221F` |
+| Bordures | `#2E2B27` et `#4A4640` sur les champs |
+| Action | Rouge `#B01E23` |
+| Ducats, catégorie Chef, résultat critique | Laiton `#C9A24A` |
+| États | Vert-de-gris `#6F8F7A` validé, ambre `#D08A2E` attention, rouge `#EB5A5F` erreur |
+| Cartes de combattant | Parchemin `#C8B892`, encre `#2A2420` |
+| Texte | Blanc cassé `#F2EEE6`, gris `#A39E95` pour le texte secondaire |
 | Typographie des titres | Cinzel |
 | Typographie de l'interface | Inter |
+| Typographie des chiffres | Roboto Mono |
 
-*\[À valider : codes couleur exacts. Les maquettes utilisent encore Georgia et Arial : la typographie sera revue si Cinzel et Inter rendent mal.\]*
+Les couleurs, espacements et arrondis sont des variables Figma, reprises à l'identique en variables CSS dans le frontend. Le thème PrimeNG est recoloré à partir de ces valeurs. Les polices sont hébergées avec l'application, sans appel à un service externe.
 
 *\[À compléter : logo, vérification des contrastes au regard du RGAA.\]*
 

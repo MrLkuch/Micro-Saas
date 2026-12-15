@@ -216,15 +216,19 @@ journey
 |---------|--------|
 | Nom | **ForgeRoster** |
 | Slogan | *"Build your warband. Crush your enemy."* |
-| Fond principal | `#141414` Void Black (dominant, ~70% du visuel) |
-| Fond panneau | `#1D1D1D` / `#1A1A1A` |
-| Bordures / séparateurs | `#2A2A2A` neutre, `#4A4A4A` sur les champs interactifs |
-| Accent | `#B01E23` Blood Red (CTA, états actifs, sang) — seul accent vif, jamais dilué |
-| Texte principal | `#F2F0EC` off-white chaud |
-| Texte secondaire | `#9A9690` / `#6B6863` gris |
+| Fond principal | `#121110` noir chaud (dominant) |
+| Panneaux | `#1B1A18`, surélevé `#24221F` |
+| Bordures | `#2E2B27`, `#4A4640` sur les champs |
+| Action | `#B01E23` rouge sang : boutons principaux, éléments actifs |
+| Laiton | `#C9A24A` : Ducats, catégorie Chef, résultat critique |
+| États | vert-de-gris `#6F8F7A` validé, ambre `#D08A2E` attention, rouge `#EB5A5F` erreur |
+| Cartes de combattant | parchemin `#C8B892`, encre `#2A2420` |
+| Texte | `#F2EEE6` principal, `#A39E95` secondaire |
 | Typo titres | Cinzel (serif, ambiance affiche de propagande grimdark) |
 | Typo UI | Inter |
-| Typo stats | Monospace (Consolas) |
+| Typo chiffres | Roboto Mono |
+
+Les valeurs sont définies une seule fois, en variables CSS dans [`frontend/src/styles/_tokens.scss`](frontend/src/styles/_tokens.scss), avec les mêmes noms que les variables Figma.
 
 ---
 
