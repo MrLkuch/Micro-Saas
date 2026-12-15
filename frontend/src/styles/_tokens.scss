@@ -1,0 +1,68 @@
+// Design tokens de ForgeRoster.
+// Miroir des variables Figma (collection « ForgeRoster », mode « Sombre »).
+// Les noms suivent la syntaxe de code déclarée dans Figma : color/bg/app devient --color-bg-app.
+// Une couleur modifiée ici doit l'être aussi dans Figma, et inversement.
+
+:root {
+  // Fonds
+  --color-bg-app: #121110;
+  --color-bg-panel: #1b1a18;
+  --color-bg-raised: #24221f;
+
+  // Bordures
+  --color-border-default: #2e2b27;
+  --color-border-field: #4a4640;
+
+  // Action principale
+  --color-accent-default: #b01e23;
+  --color-accent-hover: #8e171b;
+
+  // Texte sur fond sombre
+  --color-text-primary: #f2eee6;
+  --color-text-secondary: #a39e95;
+  --color-text-muted: #8a8680;
+
+  // Laiton : Ducats, catégorie Chef, résultat critique
+  --color-brass-default: #c9a24a;
+
+  // États (toujours accompagnés d'une icône et d'un texte)
+  --color-status-success: #6f8f7a;
+  --color-status-warning: #d08a2e;
+  --color-status-error: #eb5a5f;
+
+  // Cartes de combattant
+  --color-parchment-default: #c8b892;
+  --color-parchment-border: #a8966f;
+  --color-ink-primary: #2a2420;
+  --color-ink-secondary: #4e4236;
+
+  // Catégories de combattant
+  --color-category-chef: #c9a24a;
+  --color-category-elite: #b8733a;
+  --color-category-troupe: #7d8590;
+
+  // Barre de probabilités
+  --color-proba-fail: #4a4640;
+  --color-proba-success: #e8dcc0;
+  --color-proba-critical: #c9a24a;
+
+  // Espacements
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  // Arrondis
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  // Polices (hébergées localement via @fontsource, aucun appel à un CDN)
+  --font-title: 'Cinzel', Georgia, serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', Consolas, monospace;
+}

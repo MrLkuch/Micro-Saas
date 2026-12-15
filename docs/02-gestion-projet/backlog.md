@@ -11,7 +11,7 @@ Une User Story exprime un besoin utilisateur. Les tâches techniques restent des
 | Cadrage et conception | Must | 0 | 8 | Le modèle de données conditionne l'API, qui conditionne le frontend. |
 | Socle technique | Must | 0 | 7 | Sans environnement ni base de données, rien ne peut être développé. |
 | Compte et sécurité | Must | 2 | 6 | Un warband appartient à un utilisateur : sans compte, ni sauvegarde ni contrôle d'accès. |
-| Warband Builder | Must | 11 | 12 | Première moitié de la fonctionnalité principale. Le calculateur lit le warband. |
+| Warband Builder | Must | 15 | 16 | Première moitié de la fonctionnalité principale. Le calculateur lit le warband. |
 | Calculateur | Must | 2 | 5 | Répond directement à la problématique du projet. |
 | Partage et export | Should | 5 | 5 | Le partage fait partie de la problématique, mais il dépend du warband et du calculateur : il arrive juste après le MVP. |
 | Administration | Should | 1 | 2 | Le jeu de données de test remplit le catalogue, le MVP n'en dépend donc pas. |
@@ -130,6 +130,54 @@ En tant que joueur, je souhaite glisser un combattant du catalogue vers mon warb
 2. Étant donné un combattant dont la limite de recrutement est atteinte, quand il est déposé sur le warband, alors l'ajout est bloqué et le même message que dans la fenêtre de recherche l'explique.
 3. Étant donné un glisser en cours, quand le combattant est relâché hors du warband, alors rien n'est ajouté.
 4. Étant donné un joueur au clavier ou sur écran tactile, quand il veut ajouter un combattant, alors la fenêtre de recherche reste disponible.
+
+#### FR-209 — Créer un warband en suivant un assistant
+
+Should · S5 · 3 points
+
+En tant que joueur, je souhaite être guidé étape par étape pour créer mon warband afin de démarrer sans connaître toutes les règles.
+
+1. Étant donné un joueur connecté, quand il lance la création d'un warband, alors un assistant s'ouvre en trois étapes : faction, nom et budget, recrutement.
+2. Étant donné l'étape Faction, quand les factions s'affichent, alors chacune est présentée par une carte illustrée et seules les factions présentes dans le catalogue peuvent être choisies.
+3. Étant donné une étape incomplète, comme aucune faction choisie, quand le joueur veut passer à la suivante, alors le bouton Suivant reste désactivé.
+4. Étant donné l'étape Nom et budget, quand le joueur revient à l'étape précédente, alors ses choix sont conservés.
+5. Étant donné les deux premières étapes validées, quand le joueur passe à l'étape Recrutement, alors le warband est créé comme dans FR-202 et le builder s'ouvre.
+
+#### FR-210 — Voir l'état des règles de composition
+
+Should · S5 · 2 points
+
+En tant que joueur, je souhaite voir d'un coup d'œil si mon warband respecte les règles de composition afin de corriger ma liste avant de la partager.
+
+1. Étant donné un warband ouvert, quand il s'affiche, alors chaque règle de composition apparaît sous forme de pastille avec une icône et un texte : présence d'un chef, budget, nombre de combattants Chef ou Élite.
+2. Étant donné une règle respectée, quand la pastille s'affiche, alors elle est verte avec une coche.
+3. Étant donné une règle à sa limite, comme 6 combattants Chef ou Élite sur 6, quand la pastille s'affiche, alors elle passe en ambre.
+4. Étant donné une règle non respectée, comme un chef absent, quand la pastille s'affiche, alors elle passe en rouge et indique ce qui manque.
+5. Étant donné un ajout, un retrait ou un changement d'équipement, quand il est effectué, alors les pastilles se mettent à jour sans recharger la page.
+
+#### FR-211 — Consulter la fiche d'un combattant
+
+Should · S5 · 3 points
+
+En tant que joueur, je souhaite ouvrir la fiche d'un combattant de mon warband sans quitter le builder afin de vérifier son profil et son équipement.
+
+1. Étant donné un combattant du warband, quand il est sélectionné, alors un tiroir latéral s'ouvre avec son portrait, sa catégorie, sa quantité, son profil et son équipement par emplacement.
+2. Étant donné le tiroir ouvert sur ordinateur, quand il s'affiche, alors le warband et le solde restent visibles à côté.
+3. Étant donné un équipement qui modifie le profil, quand la fiche s'affiche, alors la caractéristique modifiée est mise en évidence.
+4. Étant donné le tiroir ouvert, quand le joueur choisit de changer un équipement, alors la sélection d'équipement de FR-303 s'ouvre pour cet emplacement.
+5. Étant donné le tiroir ouvert, quand il est fermé par le bouton, la touche Échap ou un clic à côté, alors le builder reprend la main sans modification.
+6. Étant donné un écran de téléphone, quand la fiche s'ouvre, alors elle occupe tout l'écran.
+
+#### FR-212 — Afficher le portrait des combattants
+
+Could · S5 · 2 points
+
+En tant que joueur, je souhaite voir le portrait de chaque combattant afin de reconnaître mes troupes plus vite.
+
+1. Étant donné un combattant qui a une image, quand il s'affiche dans le catalogue, le warband ou sa fiche, alors son portrait apparaît dans un médaillon entouré de la couleur de sa catégorie.
+2. Étant donné un combattant sans image, quand il s'affiche, alors une silhouette par défaut remplace le portrait.
+3. Étant donné une image qui ne se charge pas, quand l'erreur survient, alors la silhouette par défaut s'affiche à la place.
+4. Étant donné un portrait, quand il s'affiche, alors il a un texte alternatif avec le nom du combattant.
 
 #### FR-303 — Équiper un combattant
 
