@@ -391,7 +391,9 @@ Le référentiel attend quatre types d'extraits.
 
 ### Diagramme de séquence
 
-*\[À insérer : diagramme de séquence du cas d'utilisation le plus significatif, demandé par le référentiel.\]*
+Le cas le plus significatif est le calcul des probabilités de réussite, cœur de l'application. Le warband est lu une fois depuis l'API, qui contrôle le jeton, valide la requête et vérifie que le warband appartient au joueur. Le calcul se fait ensuite entièrement dans le navigateur : à chaque changement, le store réunit le profil, l'équipement et les règles spéciales, et le moteur de `shared` renvoie les probabilités sans appel au serveur. C'est ce qui permet de répondre en moins de 200 ms.
+
+![](03-conception/uml/sequence-calcul.svg)
 
 ## Sécurité
 
@@ -542,7 +544,7 @@ Liste de travail, à supprimer avant impression. Chaque point correspond à un r
 - [x] Diagramme de cas d'utilisation
 - [x] MCD, MLD, MPD et script de création de la base
 - [ ] Schéma d'enchaînement des écrans
-- [ ] Diagramme de séquence du cas le plus significatif
+- [x] Diagramme de séquence du cas le plus significatif
 - [x] Organisation détaillée du frontend et du backend
 - [x] Environnement Docker Compose
 - [ ] Besoins d'éco-conception

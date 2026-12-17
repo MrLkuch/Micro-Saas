@@ -1,0 +1,86 @@
+<svg width="1415" height="1391" viewBox="0 0 1415 1391" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <style>text { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }</style>
+  <defs>
+    <marker id="filled" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
+    <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#000" stroke-width="1.2"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1415" height="1391" fill="#FFFFFF"/>
+  <g stroke="#000" stroke-width="1.4" fill="none"><circle cx="80" cy="38" r="8" fill="#FFF"/><line x1="80" y1="46" x2="80" y2="66"/><line x1="67" y1="53" x2="93" y2="53"/><line x1="80" y1="66" x2="70" y2="80"/><line x1="80" y1="66" x2="90" y2="80"/></g>
+  <text x="80" y="98" text-anchor="middle" font-weight="bold">Joueur</text>
+  <line x1="80" y1="106" x2="80" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="177" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="255" y="49" text-anchor="middle" font-weight="bold">Page</text><text x="255" y="64" text-anchor="middle" font-weight="bold">Warband Builder</text>
+  <line x1="255" y1="76" x2="255" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="352" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="430" y="49" text-anchor="middle" font-weight="bold">Panneau</text><text x="430" y="64" text-anchor="middle" font-weight="bold">calculateur</text>
+  <line x1="430" y1="76" x2="430" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="527" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="605" y="49" text-anchor="middle" font-weight="bold">Store</text><text x="605" y="64" text-anchor="middle" font-weight="bold">(Signals)</text>
+  <line x1="605" y1="76" x2="605" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="702" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="780" y="49" text-anchor="middle" font-weight="bold">Moteur de calcul</text><text x="780" y="64" text-anchor="middle" font-weight="bold">(shared)</text>
+  <line x1="780" y1="76" x2="780" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="877" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="955" y="49" text-anchor="middle" font-weight="bold">Service Angular</text><text x="955" y="64" text-anchor="middle" font-weight="bold">(HttpClient)</text>
+  <line x1="955" y1="76" x2="955" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="1052" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="1130" y="58" text-anchor="middle" font-weight="bold">API Express</text>
+  <line x1="1130" y1="76" x2="1130" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="1227" y="30" width="156" height="46" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+  <text x="1305" y="58" text-anchor="middle" font-weight="bold">PostgreSQL</text>
+  <line x1="1305" y1="76" x2="1305" y2="1371" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="20" y="144" font-weight="bold" font-size="13">1. Ouverture du warband</text>
+  <text x="167.5" y="172" text-anchor="middle">ouvre un warband</text>
+  <line x1="80" y1="187" x2="253" y2="187" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="605" y="213" text-anchor="middle">demande le warband</text>
+  <line x1="255" y1="228" x2="953" y2="228" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="1042.5" y="254" text-anchor="middle">GET /api/warbands/:id</text><text x="1042.5" y="269" text-anchor="middle">avec le jeton</text>
+  <line x1="955" y1="284" x2="1128" y2="284" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <path d="M1130 308H1164V332H1133" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="1172" y="316" text-anchor="start">vérifie le jeton,</text><text x="1172" y="331" text-anchor="start">valide l'identifiant (Zod)</text>
+  <text x="1217.5" y="358" text-anchor="middle">lit le warband (Prisma)</text>
+  <line x1="1130" y1="373" x2="1303" y2="373" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="1217.5" y="399" text-anchor="middle">warband, recrues,</text><text x="1217.5" y="414" text-anchor="middle">équipement, règles</text>
+  <line x1="1305" y1="429" x2="1132" y2="429" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <path d="M1130 453H1164V477H1133" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="1172" y="461" text-anchor="start">vérifie que le warband</text><text x="1172" y="476" text-anchor="start">appartient au joueur</text>
+  <text x="1042.5" y="543" text-anchor="middle">200 : warband (JSON)</text>
+  <line x1="1130" y1="558" x2="957" y2="558" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="605" y="584" text-anchor="middle">warband</text>
+  <line x1="955" y1="599" x2="257" y2="599" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="430" y="625" text-anchor="middle">charge le warband</text>
+  <line x1="255" y1="640" x2="603" y2="640" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="1042.5" y="702" text-anchor="middle">403 : accès refusé</text>
+  <line x1="1130" y1="717" x2="957" y2="717" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="605" y="743" text-anchor="middle">erreur</text>
+  <line x1="955" y1="758" x2="257" y2="758" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="167.5" y="784" text-anchor="middle">message « accès refusé »</text>
+  <line x1="255" y1="799" x2="82" y2="799" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <rect x="40" y="497" width="1345" height="328" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M40 517H85L93 509V497" fill="#FFF" stroke="#000" stroke-width="1"/>
+  <text x="48" y="512" font-weight="bold">alt</text>
+  <text x="101" y="512" font-style="italic">[le joueur est propriétaire]</text>
+  <line x1="40" y1="664" x2="1385" y2="664" stroke="#000" stroke-dasharray="6 4"/>
+  <text x="48" y="680" font-style="italic">[autre joueur]</text>
+  <text x="20" y="855" font-weight="bold" font-size="13">2. Calcul des probabilités, sans appel au serveur</text>
+  <text x="255" y="923" text-anchor="middle">choisit un combattant</text><text x="255" y="938" text-anchor="middle">et une arme</text>
+  <line x1="80" y1="953" x2="428" y2="953" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="517.5" y="979" text-anchor="middle">sélectionne combattant et arme</text>
+  <line x1="430" y1="994" x2="603" y2="994" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <path d="M605 1018H639V1042H608" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="647" y="1026" text-anchor="start">réunit profil, équipement</text><text x="647" y="1041" text-anchor="start">et règles spéciales (computed)</text>
+  <text x="692.5" y="1068" text-anchor="middle">calcule le jet</text><text x="692.5" y="1083" text-anchor="middle">(dés, modificateurs)</text>
+  <line x1="605" y1="1098" x2="778" y2="1098" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <path d="M780 1122H814V1146H783" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#filled)"/>
+  <text x="822" y="1130" text-anchor="start">annule bonus et malus par paires,</text><text x="822" y="1145" text-anchor="start">énumère les combinaisons de dés</text>
+  <text x="692.5" y="1172" text-anchor="middle">échec, succès, critique</text><text x="692.5" y="1187" text-anchor="middle">et modificateurs actifs</text>
+  <line x1="780" y1="1202" x2="607" y2="1202" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="517.5" y="1228" text-anchor="middle">signal mis à jour</text>
+  <line x1="605" y1="1243" x2="432" y2="1243" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <text x="255" y="1269" text-anchor="middle">probabilités et modificateurs</text><text x="255" y="1284" text-anchor="middle">(moins de 200 ms)</text>
+  <line x1="430" y1="1299" x2="82" y2="1299" stroke="#000" stroke-width="1.2" stroke-dasharray="7 4" marker-end="url(#open)"/>
+  <rect x="40" y="877" width="1345" height="448" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M40 897H94L102 889V877" fill="#FFF" stroke="#000" stroke-width="1"/>
+  <text x="48" y="892" font-weight="bold">loop</text>
+  <text x="110" y="892" font-style="italic">[à chaque changement de combattant, d'arme ou du warband]</text>
+</svg>
