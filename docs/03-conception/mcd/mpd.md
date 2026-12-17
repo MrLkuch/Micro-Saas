@@ -207,11 +207,16 @@ Le script a été exécuté sur PGlite 0.5.8, qui embarque PostgreSQL 18.3, la v
 | Suppression d'une faction qui porte une règle réservée | Refusée |
 | Suppression d'un compte | Warbands, recrues, équipements portés, règles et partages supprimés ; catalogue intact |
 
+## Schéma Prisma
+
+Le schéma [`backend/prisma/schema.prisma`](../../../backend/prisma/schema.prisma) et la migration initiale traduisent ce script (FR-101). Ils font référence pour le développement ; ce script reste la preuve du MPD dans le dossier.
+
+Prisma ne sait pas décrire les contraintes CHECK ni les colonnes `GENERATED ALWAYS AS IDENTITY`. La migration générée a donc été complétée à la main. Une comparaison des deux bases, l'une créée par ce script et l'autre par la migration, ne montre que des écritures équivalentes : `now()` et `CURRENT_TIMESTAMP`, `timestamptz` et `timestamptz(6)`.
+
 ## Reste à faire
 
 - **Droits d'accès à la base.** Le référentiel demande de définir les utilisateurs de la base et leurs droits. À prévoir avec l'environnement Docker : un compte applicatif limité à la lecture et à l'écriture des données, sans droit de modifier la structure.
 - **Jeu de données de test** et sa sauvegarde, pour pouvoir restaurer la base.
-- **Schéma Prisma.** Prisma est retenu. Son schéma et ses migrations font référence pour le développement, ce script reste la preuve du MPD dans le dossier. Le schéma Prisma reste à écrire (FR-101).
 - **Mise à jour de `updated_at`**, par l'application ou par un déclencheur.
 
 ## Hypothèse

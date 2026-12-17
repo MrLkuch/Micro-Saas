@@ -53,13 +53,20 @@ Le frontend tourne dans le navigateur : c'est le navigateur qui appelle l'API, p
 
 - **`db-data`** : conserve les données de la base quand les conteneurs sont arrêtés.
 - **`backend/src` et `frontend/src`** : relient le code du poste aux conteneurs, pour que les modifications soient prises en compte sans reconstruire l'image. Sous Windows, les fichiers montés ne signalent pas leurs modifications au conteneur : le frontend (`--poll 1000`) et l'API (`CHOKIDAR_USEPOLLING`) vérifient donc les fichiers à intervalle régulier.
-- **`mpd.sql`** : crée la structure au premier démarrage, sur une base vide. Les migrations Prisma prendront le relais avec FR-101.
+- **`backend/prisma`** : relie le schéma et les migrations Prisma au conteneur `api`.
+
+## Migrations
+
+Au démarrage, le conteneur `api` applique les migrations en attente (`prisma migrate deploy`) avant de lancer l'API. Une base neuve reçoit ainsi toute sa structure, une base existante seulement les migrations qui lui manquent.
+
+Pour créer une migration après une modification du schéma : `npm run db:migrate -w backend`, depuis le poste.
 
 ## Variables d'environnement
 
 | Variable | Rôle |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Compte et base PostgreSQL, repris pour construire `DATABASE_URL` |
+| `DATABASE_URL` | Adresse de la base pour Prisma lancé depuis le poste (`localhost`). Dans le conteneur `api`, Docker Compose la fournit avec l'adresse `db` |
 | `PRIMENG_LICENSE_KEY` | Clé de licence PrimeNG |
 
 Le fichier `.env` reste hors du dépôt. Seul `.env.example` est partagé, sans valeur sensible.
