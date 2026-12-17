@@ -139,6 +139,12 @@ Diagramme et détail : [docs/03-conception/uml/cas-utilisation.md](docs/03-conce
 
 ---
 
+## Diagramme de séquence
+
+Cas détaillé : le calcul des probabilités de réussite. Le warband est lu une fois depuis l'API, puis le calcul se fait dans le navigateur, sans appel au serveur. Diagramme et détail : [docs/03-conception/uml/sequence-calcul.md](docs/03-conception/uml/sequence-calcul.md).
+
+---
+
 ## Wireframes et maquettes
 
 Trois wireframes posent la structure des vues principales. Six maquettes couvrent sept vues : le partage et la vue adversaire sont dans le même fichier.
