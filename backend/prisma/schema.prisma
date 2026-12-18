@@ -1,0 +1,199 @@
+// ForgeRoster — schéma Prisma
+// Traduction du MPD (docs/03-conception/mcd/mpd.sql) : mêmes tables, colonnes,
+// types et noms de contraintes. Les modèles et champs sont nommés en TypeScript
+// (PascalCase, camelCase) et reliés aux noms SQL par @@map et @map.
+// Prisma ne sait pas décrire les contraintes CHECK : elles sont ajoutées à la
+// main dans la migration initiale.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Comptes
+// ---------------------------------------------------------------------------
+
+model Account {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique(map: "account_email_unique") @db.VarChar(255)
+  username     String   @unique(map: "account_username_unique") @db.VarChar(50)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         String   @default("PLAYER") @db.VarChar(20)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  warbands Warband[]
+
+  @@map("account")
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue (données de référence, gérées par l'administrateur)
+// ---------------------------------------------------------------------------
+
+model Faction {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique(map: "faction_name_unique") @db.VarChar(100)
+  description String? @db.Text
+
+  warriors     Warrior[]
+  specialRules SpecialRule[]
+  warbands     Warband[]
+
+  @@map("faction")
+}
+
+model Warrior {
+  id              Int     @id @default(autoincrement())
+  name            String  @db.VarChar(100)
+  description     String? @db.Text
+  category        String  @default("INFANTRY") @db.VarChar(20)
+  minAvailability Int     @default(0) @map("min_availability") @db.SmallInt
+  maxAvailability Int?    @map("max_availability") @db.SmallInt
+  movement        Int     @default(0) @db.SmallInt
+  melee           Int     @default(0) @db.SmallInt
+  ranged          Int     @default(0) @db.SmallInt
+  armor           Int     @default(0) @db.SmallInt
+  ducatCost       Int     @map("ducat_cost")
+  factionId       Int     @map("faction_id")
+
+  faction          Faction            @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warrior_faction_fk")
+  allowedEquipment WarriorEquipment[]
+  recruits         Recruit[]
+
+  @@unique([factionId, name], map: "warrior_name_unique")
+  @@index([factionId], map: "warrior_faction_idx")
+  @@map("warrior")
+}
+
+model Equipment {
+  id            Int     @id @default(autoincrement())
+  name          String  @unique(map: "equipment_name_unique") @db.VarChar(100)
+  type          String  @db.VarChar(20)
+  description   String? @db.Text
+  ducatCost     Int     @map("ducat_cost")
+  movementMod   Int     @default(0) @map("movement_mod") @db.SmallInt
+  meleeMod      Int     @default(0) @map("melee_mod") @db.SmallInt
+  rangedMod     Int     @default(0) @map("ranged_mod") @db.SmallInt
+  armorMod      Int     @default(0) @map("armor_mod") @db.SmallInt
+  injuryDiceMod Int     @default(0) @map("injury_dice_mod") @db.SmallInt
+  injuryMod     Int     @default(0) @map("injury_mod") @db.SmallInt
+
+  allowedFor WarriorEquipment[]
+  carriedBy  RecruitEquipment[]
+
+  @@map("equipment")
+}
+
+model SpecialRule {
+  id            Int     @id @default(autoincrement())
+  name          String  @unique(map: "special_rule_name_unique") @db.VarChar(100)
+  description   String? @db.Text
+  movementMod   Int     @default(0) @map("movement_mod") @db.SmallInt
+  meleeMod      Int     @default(0) @map("melee_mod") @db.SmallInt
+  rangedMod     Int     @default(0) @map("ranged_mod") @db.SmallInt
+  armorMod      Int     @default(0) @map("armor_mod") @db.SmallInt
+  injuryDiceMod Int     @default(0) @map("injury_dice_mod") @db.SmallInt
+  injuryMod     Int     @default(0) @map("injury_mod") @db.SmallInt
+  factionId     Int?    @map("faction_id")
+
+  faction  Faction?             @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "special_rule_faction_fk")
+  warbands WarbandSpecialRule[]
+
+  @@index([factionId], map: "special_rule_faction_idx")
+  @@map("special_rule")
+}
+
+// Équipements qu'un combattant du catalogue a le droit de porter (association ALLOWS)
+model WarriorEquipment {
+  warriorId   Int @map("warrior_id")
+  equipmentId Int @map("equipment_id")
+
+  warrior   Warrior   @relation(fields: [warriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_equipment_warrior_fk")
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_equipment_equipment_fk")
+
+  @@id([warriorId, equipmentId], map: "warrior_equipment_pk")
+  @@index([equipmentId], map: "warrior_equipment_equip_idx")
+  @@map("warrior_equipment")
+}
+
+// ---------------------------------------------------------------------------
+// Données des joueurs
+// ---------------------------------------------------------------------------
+
+model Warband {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(100)
+  ducatBudget Int      @map("ducat_budget")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  accountId   String   @map("account_id") @db.Uuid
+  factionId   Int      @map("faction_id")
+
+  account      Account              @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warband_account_fk")
+  faction      Faction              @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_faction_fk")
+  recruits     Recruit[]
+  specialRules WarbandSpecialRule[]
+  shareLinks   ShareLink[]
+
+  @@index([accountId], map: "warband_account_idx")
+  @@map("warband")
+}
+
+model Recruit {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quantity  Int     @default(1) @db.SmallInt
+  nickname  String? @db.VarChar(100)
+  warbandId String  @map("warband_id") @db.Uuid
+  warriorId Int     @map("warrior_id")
+
+  warband   Warband            @relation(fields: [warbandId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_warband_fk")
+  warrior   Warrior            @relation(fields: [warriorId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_warrior_fk")
+  equipment RecruitEquipment[]
+
+  @@index([warbandId], map: "recruit_warband_idx")
+  @@map("recruit")
+}
+
+// Équipements réellement portés par une recrue (association CARRIES)
+model RecruitEquipment {
+  recruitId   String @map("recruit_id") @db.Uuid
+  equipmentId Int    @map("equipment_id")
+
+  recruit   Recruit   @relation(fields: [recruitId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_equipment_recruit_fk")
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_equipment_equipment_fk")
+
+  @@id([recruitId, equipmentId], map: "recruit_equipment_pk")
+  @@index([equipmentId], map: "recruit_equipment_equip_idx")
+  @@map("recruit_equipment")
+}
+
+// Règles spéciales appliquées à un warband (association APPLIES)
+model WarbandSpecialRule {
+  warbandId     String @map("warband_id") @db.Uuid
+  specialRuleId Int    @map("special_rule_id")
+
+  warband     Warband     @relation(fields: [warbandId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warband_special_rule_warband_fk")
+  specialRule SpecialRule @relation(fields: [specialRuleId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_special_rule_rule_fk")
+
+  @@id([warbandId, specialRuleId], map: "warband_special_rule_pk")
+  @@map("warband_special_rule")
+}
+
+model ShareLink {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique(map: "share_link_token_unique") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  isActive  Boolean  @default(true) @map("is_active")
+  warbandId String   @map("warband_id") @db.Uuid
+
+  warband Warband @relation(fields: [warbandId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "share_link_warband_fk")
+
+  @@index([warbandId], map: "share_link_warband_idx")
+  @@map("share_link")
+}

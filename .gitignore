@@ -9,3 +9,4 @@ frontend/src/app/core/primeng-license.generated.ts
 .claude/
 docs/Dossier_Professionnel.docx
 docs/Trame_Dossier_Professionnel.docx
+backend/src/generated/

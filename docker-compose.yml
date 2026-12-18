@@ -9,7 +9,6 @@ services:
       - "5432:5432"
     volumes:
       - db-data:/var/lib/postgresql
-      - ./docs/03-conception/mcd/mpd.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -30,7 +29,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    command: npm run dev -w backend
+    command: sh -c "npm run db:deploy -w backend && npm run dev -w backend"
     environment:
       PORT: 3000
       CHOKIDAR_USEPOLLING: "true"
@@ -39,6 +38,7 @@ services:
       - "3000:3000"
     volumes:
       - ./backend/src:/app/backend/src
+      - ./backend/prisma:/app/backend/prisma
     depends_on:
       db:
         condition: service_healthy
