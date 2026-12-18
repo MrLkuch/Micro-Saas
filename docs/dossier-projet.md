@@ -252,25 +252,39 @@ Les noms du modèle sont en anglais, comme le code.
 | Entité | Nom dans le modèle | Rôle |
 | --- | --- | --- |
 | Utilisateur | ACCOUNT | Compte d'un joueur ou d'un administrateur |
-| Faction | FACTION | Faction du jeu à laquelle appartient un warband |
-| Combattant | WARRIOR | Combattant de référence du catalogue, avec son profil et son coût en Ducats |
-| Équipement | EQUIPMENT | Arme, protection ou accessoire, avec son coût et son effet sur le profil |
+| Faction | FACTION | Faction du jeu, Fidèle ou Déchue |
+| Combattant | WARRIOR | Profil de référence d'un combattant, identique dans toutes les listes |
+| Capacité | WARRIOR_ABILITY | Capacité propre à un combattant |
+| Mot-clé | KEYWORD | Mot-clé du jeu porté par un combattant ou un équipement (ELITE, HEAVY…) |
+| Équipement | EQUIPMENT | Arme, protection, matériel ou option, avec son profil et ses conditions de port |
 | Règle spéciale | SPECIAL_RULE | Bonus ou malus applicable à un warband, réservé ou non à une faction |
-| Warband | WARBAND | Bande de guerre créée par un joueur |
-| Recrue | RECRUIT | Combattant du catalogue placé dans un warband, avec sa quantité |
+| Liste de bande | WARBAND_LIST | Liste de base d'une faction ou une de ses variantes, avec son budget de départ |
+| Règle de liste | LIST_RULE | Règle propre à une liste, appliquée d'office |
+| Combattant de liste | LIST_WARRIOR | Combattant recrutable dans une liste, avec son coût, sa monnaie et sa disponibilité |
+| Capacité de liste | LIST_WARRIOR_ABILITY | Capacité ajoutée, remplacée ou retirée pour un combattant d'une liste |
+| Équipement de liste | LIST_EQUIPMENT | Équipement de l'armurerie d'une liste, avec son coût, sa monnaie et sa limite |
+| Warband | WARBAND | Bande de guerre créée par un joueur, avec un budget en Ducats et en Glory Points |
+| Recrue | RECRUIT | Combattant d'une liste placé dans un warband, avec sa quantité |
 | Partage | SHARE_LINK | Lien de partage, avec son jeton et sa date d'expiration |
 
-Les dix associations retenues sont les suivantes.
+Les vingt-trois associations retenues sont les suivantes.
 
 - Un utilisateur crée plusieurs warbands ; un warband a un seul créateur (CREATES).
-- Un warband appartient à une seule faction (BELONGS TO).
 - Une faction propose plusieurs combattants ; un combattant appartient à une seule faction (OFFERS).
-- Un warband regroupe plusieurs recrues (CONTAINS), chacune issue d'un combattant du catalogue (INSTANTIATES).
-- Un combattant du catalogue a accès à plusieurs équipements, et inversement (ALLOWS).
-- Une recrue porte plusieurs équipements, et un équipement peut être porté par plusieurs recrues (CARRIES).
+- Un combattant porte plusieurs mots-clés (HAS_KEYWORD) et plusieurs capacités (HAS_ABILITY).
+- Un équipement donne plusieurs mots-clés (GRANTS) et peut en exiger un autre (REQUIRES).
+- Une faction publie une liste de base et ses variantes (PUBLISHES) ; une variante est tirée d'une liste de base (VARIANT OF).
+- Une liste a ses propres règles (DEFINES), ses combattants (ENLISTS) et son armurerie (STOCKS). Chaque entrée correspond à un combattant (IS) ou à un équipement (SUPPLIES) du catalogue.
+- Une liste peut ajouter, remplacer ou retirer une capacité d'un combattant (MODIFIES, REPLACES).
+- Un combattant d'une liste peut prendre, doit acheter ou possède d'office des équipements de l'armurerie (ENTITLES).
+- Un warband suit une seule liste (FOLLOWS).
+- Un warband regroupe plusieurs recrues (CONTAINS), chacune issue d'un combattant de sa liste (INSTANTIATES).
+- Une recrue porte plusieurs équipements de l'armurerie, en un ou plusieurs exemplaires (CARRIES).
 - Un warband applique plusieurs règles spéciales, et une règle peut s'appliquer à plusieurs warbands (APPLIES).
 - Un warband génère plusieurs liens de partage ; un lien concerne un seul warband (GENERATES).
 - Une règle spéciale est réservée à une faction au plus ; sans lien, elle vaut pour toutes (RESERVED FOR).
+
+Le catalogue général et les listes de bande sont séparés. Le combattant et l'équipement décrivent un profil, identique partout ; la liste dit ce qu'elle en fait : prix, monnaie, disponibilité, limite. Le même Machine Gun coûte 2 Glory Points dans la liste de base des Trench Pilgrims et 40 Ducats dans une de ses variantes.
 
 La règle spéciale est une entité à part entière, indépendante du warband. Si des règles propres à un combattant sont ajoutées plus tard, il suffira d'une nouvelle association vers la même entité, sans toucher à l'existant.
 

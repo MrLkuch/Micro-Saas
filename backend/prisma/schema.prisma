@@ -3,7 +3,7 @@
 // types et noms de contraintes. Les modèles et champs sont nommés en TypeScript
 // (PascalCase, camelCase) et reliés aux noms SQL par @@map et @map.
 // Prisma ne sait pas décrire les contraintes CHECK : elles sont ajoutées à la
-// main dans la migration initiale.
+// main dans les migrations.
 
 generator client {
   provider = "prisma-client"
@@ -32,63 +32,125 @@ model Account {
 }
 
 // ---------------------------------------------------------------------------
-// Catalogue (données de référence, gérées par l'administrateur)
+// Catalogue général (données de référence, communes à toutes les listes)
 // ---------------------------------------------------------------------------
 
 model Faction {
   id          Int     @id @default(autoincrement())
   name        String  @unique(map: "faction_name_unique") @db.VarChar(100)
   description String? @db.Text
+  alignment   String  @db.VarChar(10)
 
   warriors     Warrior[]
+  warbandLists WarbandList[]
   specialRules SpecialRule[]
-  warbands     Warband[]
 
   @@map("faction")
 }
 
 model Warrior {
-  id              Int     @id @default(autoincrement())
-  name            String  @db.VarChar(100)
-  description     String? @db.Text
-  category        String  @default("INFANTRY") @db.VarChar(20)
-  minAvailability Int     @default(0) @map("min_availability") @db.SmallInt
-  maxAvailability Int?    @map("max_availability") @db.SmallInt
-  movement        Int     @default(0) @db.SmallInt
-  melee           Int     @default(0) @db.SmallInt
-  ranged          Int     @default(0) @db.SmallInt
-  armor           Int     @default(0) @db.SmallInt
-  ducatCost       Int     @map("ducat_cost")
-  factionId       Int     @map("faction_id")
+  id           Int     @id @default(autoincrement())
+  name         String  @db.VarChar(100)
+  description  String? @db.Text
+  movement     Int     @db.SmallInt
+  movementType String  @default("INFANTRY") @map("movement_type") @db.VarChar(20)
+  // NULL quand le profil indique « - » : le combattant ne peut pas faire ce type d'attaque
+  ranged       Int?    @db.SmallInt
+  melee        Int?    @db.SmallInt
+  armor        Int     @default(0) @db.SmallInt
+  baseSize     Int     @map("base_size") @db.SmallInt
+  factionId    Int     @map("faction_id")
 
-  faction          Faction            @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warrior_faction_fk")
-  allowedEquipment WarriorEquipment[]
-  recruits         Recruit[]
+  faction     Faction          @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warrior_faction_fk")
+  keywords    WarriorKeyword[]
+  abilities   WarriorAbility[]
+  listEntries ListWarrior[]
 
   @@unique([factionId, name], map: "warrior_name_unique")
   @@index([factionId], map: "warrior_faction_idx")
   @@map("warrior")
 }
 
-model Equipment {
-  id            Int     @id @default(autoincrement())
-  name          String  @unique(map: "equipment_name_unique") @db.VarChar(100)
-  type          String  @db.VarChar(20)
-  description   String? @db.Text
-  ducatCost     Int     @map("ducat_cost")
-  movementMod   Int     @default(0) @map("movement_mod") @db.SmallInt
-  meleeMod      Int     @default(0) @map("melee_mod") @db.SmallInt
-  rangedMod     Int     @default(0) @map("ranged_mod") @db.SmallInt
-  armorMod      Int     @default(0) @map("armor_mod") @db.SmallInt
-  injuryDiceMod Int     @default(0) @map("injury_dice_mod") @db.SmallInt
-  injuryMod     Int     @default(0) @map("injury_mod") @db.SmallInt
+model Keyword {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique(map: "keyword_name_unique") @db.VarChar(50)
+  description String? @db.Text
 
-  allowedFor WarriorEquipment[]
-  carriedBy  RecruitEquipment[]
+  warriors  WarriorKeyword[]
+  equipment EquipmentKeyword[]
+
+  @@map("keyword")
+}
+
+// Mots-clés d'un combattant ; value porte le paramètre éventuel (REGENERATE 1)
+model WarriorKeyword {
+  warriorId Int     @map("warrior_id")
+  keywordId Int     @map("keyword_id")
+  value     String? @db.VarChar(30)
+
+  warrior Warrior @relation(fields: [warriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_keyword_warrior_fk")
+  keyword Keyword @relation(fields: [keywordId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warrior_keyword_keyword_fk")
+
+  @@id([warriorId, keywordId], map: "warrior_keyword_pk")
+  @@index([keywordId], map: "warrior_keyword_keyword_idx")
+  @@map("warrior_keyword")
+}
+
+model WarriorAbility {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+  warriorId   Int     @map("warrior_id")
+
+  warrior   Warrior              @relation(fields: [warriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_ability_warrior_fk")
+  overrides ListWarriorAbility[]
+
+  @@unique([warriorId, name], map: "warrior_ability_name_unique")
+  @@map("warrior_ability")
+}
+
+model Equipment {
+  id                  Int     @id @default(autoincrement())
+  name                String  @unique(map: "equipment_name_unique") @db.VarChar(100)
+  description         String? @db.Text
+  category            String  @db.VarChar(20)
+  // 1 ou 2 mains pour une arme, NULL pour le reste
+  hands               Int?    @db.SmallInt
+  range               String? @db.VarChar(20)
+  diceMod             Int     @default(0) @map("dice_mod") @db.SmallInt
+  injuryDiceMod       Int     @default(0) @map("injury_dice_mod") @db.SmallInt
+  injuryMod           Int     @default(0) @map("injury_mod") @db.SmallInt
+  rangedMod           Int     @default(0) @map("ranged_mod") @db.SmallInt
+  armorMod            Int     @default(0) @map("armor_mod") @db.SmallInt
+  isHeadgear          Boolean @default(false) @map("is_headgear")
+  shieldCombo         Boolean @default(false) @map("shield_combo")
+  hasBayonetLug       Boolean @default(false) @map("has_bayonet_lug")
+  needsBayonetLug     Boolean @default(false) @map("needs_bayonet_lug")
+  requiredEquipmentId Int?    @map("required_equipment_id")
+
+  requiredEquipment Equipment?         @relation("EquipmentPrerequisite", fields: [requiredEquipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "equipment_required_fk")
+  requiredBy        Equipment[]        @relation("EquipmentPrerequisite")
+  keywords          EquipmentKeyword[]
+  listEntries       ListEquipment[]
 
   @@map("equipment")
 }
 
+// Mots-clés d'un équipement ; value porte le paramètre éventuel (BLAST 3")
+model EquipmentKeyword {
+  equipmentId Int     @map("equipment_id")
+  keywordId   Int     @map("keyword_id")
+  value       String? @db.VarChar(30)
+
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "equipment_keyword_equipment_fk")
+  keyword   Keyword   @relation(fields: [keywordId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "equipment_keyword_keyword_fk")
+
+  @@id([equipmentId, keywordId], map: "equipment_keyword_pk")
+  @@index([keywordId], map: "equipment_keyword_keyword_idx")
+  @@map("equipment_keyword")
+}
+
+// Règle choisie par le joueur pour son warband, ouverte à toutes les factions ou réservée à une seule
 model SpecialRule {
   id            Int     @id @default(autoincrement())
   name          String  @unique(map: "special_rule_name_unique") @db.VarChar(100)
@@ -108,17 +170,125 @@ model SpecialRule {
   @@map("special_rule")
 }
 
-// Équipements qu'un combattant du catalogue a le droit de porter (association ALLOWS)
-model WarriorEquipment {
-  warriorId   Int @map("warrior_id")
-  equipmentId Int @map("equipment_id")
+// ---------------------------------------------------------------------------
+// Listes de bande : la liste de base d'une faction et ses variantes
+// ---------------------------------------------------------------------------
 
-  warrior   Warrior   @relation(fields: [warriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_equipment_warrior_fk")
-  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warrior_equipment_equipment_fk")
+model WarbandList {
+  id             Int     @id @default(autoincrement())
+  name           String  @unique(map: "warband_list_name_unique") @db.VarChar(100)
+  description    String? @db.Text
+  startingDucats Int     @default(700) @map("starting_ducats")
+  startingGlory  Int     @default(0) @map("starting_glory")
+  factionId      Int     @map("faction_id")
+  // Liste de base dont la variante est tirée, NULL pour une liste de base
+  baseListId     Int?    @map("base_list_id")
 
-  @@id([warriorId, equipmentId], map: "warrior_equipment_pk")
-  @@index([equipmentId], map: "warrior_equipment_equip_idx")
-  @@map("warrior_equipment")
+  faction   Faction         @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_list_faction_fk")
+  baseList  WarbandList?    @relation("ListVariant", fields: [baseListId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_list_base_fk")
+  variants  WarbandList[]   @relation("ListVariant")
+  rules     ListRule[]
+  warriors  ListWarrior[]
+  equipment ListEquipment[]
+  warbands  Warband[]
+
+  @@index([factionId], map: "warband_list_faction_idx")
+  @@map("warband_list")
+}
+
+// Règles propres à une liste, appliquées d'office aux warbands de cette liste
+model ListRule {
+  id            Int     @id @default(autoincrement())
+  name          String  @db.VarChar(100)
+  description   String? @db.Text
+  warbandListId Int     @map("warband_list_id")
+
+  warbandList WarbandList @relation(fields: [warbandListId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_rule_list_fk")
+
+  @@unique([warbandListId, name], map: "list_rule_name_unique")
+  @@map("list_rule")
+}
+
+// Combattant recrutable dans une liste, avec son coût et sa disponibilité dans cette liste
+model ListWarrior {
+  id             Int    @id @default(autoincrement())
+  cost           Int
+  currency       String @default("DUCAT") @db.VarChar(10)
+  minCount       Int    @default(0) @map("min_count") @db.SmallInt
+  // NULL : pas de maximum
+  maxCount       Int?   @map("max_count") @db.SmallInt
+  // Caractéristiques propres à la liste, NULL : celles du profil
+  rangedOverride Int?   @map("ranged_override") @db.SmallInt
+  meleeOverride  Int?   @map("melee_override") @db.SmallInt
+  armorOverride  Int?   @map("armor_override") @db.SmallInt
+  warbandListId  Int    @map("warband_list_id")
+  warriorId      Int    @map("warrior_id")
+
+  warbandList WarbandList            @relation(fields: [warbandListId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_warrior_list_fk")
+  warrior     Warrior                @relation(fields: [warriorId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "list_warrior_warrior_fk")
+  equipment   ListWarriorEquipment[]
+  abilities   ListWarriorAbility[]
+  recruits    Recruit[]
+
+  @@unique([warbandListId, warriorId], map: "list_warrior_unique")
+  @@index([warriorId], map: "list_warrior_warrior_idx")
+  @@map("list_warrior")
+}
+
+// Capacité ajoutée, remplacée ou retirée pour un combattant d'une liste
+// name seul : ajout ; name et replacedAbilityId : remplacement ; replacedAbilityId seul : retrait
+model ListWarriorAbility {
+  id                Int     @id @default(autoincrement())
+  name              String? @db.VarChar(100)
+  description       String? @db.Text
+  listWarriorId     Int     @map("list_warrior_id")
+  replacedAbilityId Int?    @map("replaced_ability_id")
+
+  listWarrior     ListWarrior     @relation(fields: [listWarriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_warrior_ability_warrior_fk")
+  replacedAbility WarriorAbility? @relation(fields: [replacedAbilityId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_warrior_ability_replaced_fk")
+
+  @@unique([listWarriorId, name], map: "list_warrior_ability_name_unique")
+  @@unique([listWarriorId, replacedAbilityId], map: "list_warrior_ability_replaced_unique")
+  @@index([replacedAbilityId], map: "list_warrior_ability_replaced_idx")
+  @@map("list_warrior_ability")
+}
+
+// Équipement de l'armurerie d'une liste, avec son coût et sa limite pour toute la bande
+model ListEquipment {
+  id            Int    @id @default(autoincrement())
+  cost          Int
+  currency      String @default("DUCAT") @db.VarChar(10)
+  maxPerWarband Int?   @map("max_per_warband") @db.SmallInt
+  warbandListId Int    @map("warband_list_id")
+  equipmentId   Int    @map("equipment_id")
+
+  warbandList WarbandList            @relation(fields: [warbandListId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_equipment_list_fk")
+  equipment   Equipment              @relation(fields: [equipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "list_equipment_equipment_fk")
+  warriors    ListWarriorEquipment[]
+  carriedBy   RecruitEquipment[]
+
+  @@unique([warbandListId, equipmentId], map: "list_equipment_unique")
+  @@index([equipmentId], map: "list_equipment_equipment_idx")
+  @@map("list_equipment")
+}
+
+// Équipement qu'un combattant d'une liste peut prendre (OPTIONAL), doit acheter (REQUIRED)
+// ou possède d'office et gratuitement (INNATE)
+model ListWarriorEquipment {
+  listWarriorId   Int    @map("list_warrior_id")
+  listEquipmentId Int    @map("list_equipment_id")
+  mode            String @default("OPTIONAL") @db.VarChar(10)
+  // Nombre maximal de combattants de ce type portant l'équipement dans la bande
+  maxPerWarband   Int?   @map("max_per_warband") @db.SmallInt
+  // Prix propre à ce combattant, NULL : le prix de l'armurerie
+  costOverride    Int?   @map("cost_override")
+
+  listWarrior   ListWarrior   @relation(fields: [listWarriorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_warrior_equipment_warrior_fk")
+  listEquipment ListEquipment @relation(fields: [listEquipmentId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "list_warrior_equipment_equipment_fk")
+
+  @@id([listWarriorId, listEquipmentId], map: "list_warrior_equipment_pk")
+  @@index([listEquipmentId], map: "list_warrior_equipment_equip_idx")
+  @@map("list_warrior_equipment")
 }
 
 // ---------------------------------------------------------------------------
@@ -126,53 +296,57 @@ model WarriorEquipment {
 // ---------------------------------------------------------------------------
 
 model Warband {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String   @db.VarChar(100)
-  ducatBudget Int      @map("ducat_budget")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  accountId   String   @map("account_id") @db.Uuid
-  factionId   Int      @map("faction_id")
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String   @db.VarChar(100)
+  ducatBudget   Int      @map("ducat_budget")
+  gloryBudget   Int      @default(0) @map("glory_budget")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  accountId     String   @map("account_id") @db.Uuid
+  warbandListId Int      @map("warband_list_id")
 
   account      Account              @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "warband_account_fk")
-  faction      Faction              @relation(fields: [factionId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_faction_fk")
+  warbandList  WarbandList          @relation(fields: [warbandListId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "warband_list_fk")
   recruits     Recruit[]
   specialRules WarbandSpecialRule[]
   shareLinks   ShareLink[]
 
   @@index([accountId], map: "warband_account_idx")
+  @@index([warbandListId], map: "warband_list_idx")
   @@map("warband")
 }
 
 model Recruit {
-  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  quantity  Int     @default(1) @db.SmallInt
-  nickname  String? @db.VarChar(100)
-  warbandId String  @map("warband_id") @db.Uuid
-  warriorId Int     @map("warrior_id")
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quantity      Int     @default(1) @db.SmallInt
+  nickname      String? @db.VarChar(100)
+  warbandId     String  @map("warband_id") @db.Uuid
+  listWarriorId Int     @map("list_warrior_id")
 
-  warband   Warband            @relation(fields: [warbandId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_warband_fk")
-  warrior   Warrior            @relation(fields: [warriorId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_warrior_fk")
-  equipment RecruitEquipment[]
+  warband     Warband            @relation(fields: [warbandId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_warband_fk")
+  listWarrior ListWarrior        @relation(fields: [listWarriorId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_list_warrior_fk")
+  equipment   RecruitEquipment[]
 
   @@index([warbandId], map: "recruit_warband_idx")
+  @@index([listWarriorId], map: "recruit_list_warrior_idx")
   @@map("recruit")
 }
 
-// Équipements réellement portés par une recrue (association CARRIES)
+// Équipement porté par une recrue ; quantity permet par exemple deux pistolets
 model RecruitEquipment {
-  recruitId   String @map("recruit_id") @db.Uuid
-  equipmentId Int    @map("equipment_id")
+  recruitId       String @map("recruit_id") @db.Uuid
+  listEquipmentId Int    @map("list_equipment_id")
+  quantity        Int    @default(1) @db.SmallInt
 
-  recruit   Recruit   @relation(fields: [recruitId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_equipment_recruit_fk")
-  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_equipment_equipment_fk")
+  recruit       Recruit       @relation(fields: [recruitId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "recruit_equipment_recruit_fk")
+  listEquipment ListEquipment @relation(fields: [listEquipmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "recruit_equipment_equipment_fk")
 
-  @@id([recruitId, equipmentId], map: "recruit_equipment_pk")
-  @@index([equipmentId], map: "recruit_equipment_equip_idx")
+  @@id([recruitId, listEquipmentId], map: "recruit_equipment_pk")
+  @@index([listEquipmentId], map: "recruit_equipment_equip_idx")
   @@map("recruit_equipment")
 }
 
-// Règles spéciales appliquées à un warband (association APPLIES)
+// Règles spéciales choisies pour un warband (association APPLIES)
 model WarbandSpecialRule {
   warbandId     String @map("warband_id") @db.Uuid
   specialRuleId Int    @map("special_rule_id")

@@ -61,12 +61,24 @@ Au démarrage, le conteneur `api` applique les migrations en attente (`prisma mi
 
 Pour créer une migration après une modification du schéma : `npm run db:migrate -w backend`, depuis le poste.
 
+## Jeu de données de test
+
+Le script `backend/prisma/seed.ts` remplit la base avec la faction Trench Pilgrims, sa liste de base et deux variantes, et crée deux comptes de test, un joueur et un administrateur. Il peut être relancé sans créer de doublon.
+
+| Commande, depuis le poste | Effet |
+|---|---|
+| `npm run db:seed -w backend` | Ajoute ou met à jour le jeu de données de test |
+| `npm run db:reset -w backend` | Vide la base, rejoue toutes les migrations puis le jeu de données : la base revient à son état de test |
+
+`db:reset` efface toutes les données de la base visée. Il ne sert que sur la base de développement.
+
 ## Variables d'environnement
 
 | Variable | Rôle |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Compte et base PostgreSQL, repris pour construire `DATABASE_URL` |
 | `DATABASE_URL` | Adresse de la base pour Prisma lancé depuis le poste (`localhost`). Dans le conteneur `api`, Docker Compose la fournit avec l'adresse `db` |
+| `SEED_PLAYER_*`, `SEED_ADMIN_*` | E-mail, pseudo et mot de passe des comptes de test créés par le jeu de données |
 | `PRIMENG_LICENSE_KEY` | Clé de licence PrimeNG |
 
 Le fichier `.env` reste hors du dépôt. Seul `.env.example` est partagé, sans valeur sensible.
